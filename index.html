@@ -1,1 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Workshop Prototype</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; font-family: system-ui, sans-serif; }
+  body { background: #f0f2f5; display: flex; flex-direction: column; height: 100vh; }
+  header { background: #1877f2; color: #fff; padding: 14px 20px; font-size: 18px; }
+  header span { font-size: 12px; opacity: .8; display: block; }
+  #chat { flex: 1; overflow-y: auto; padding: 20px; max-width: 800px; width: 100%; margin: 0 auto; }
+  .msg { max-width: 75%; margin-bottom: 12px; padding: 10px 14px; border-radius: 18px;
+         line-height: 1.4; font-size: 15px; word-wrap: break-word; }
+  .bot { background: #fff; float: left; clear: both; }
+  .user { background: #1877f2; color: #fff; float: right; clear: both; }
+  #inputbar { display: flex; padding: 12px; gap: 8px; max-width: 800px; width: 100%; margin: 0 auto; }
+  #inputbar input { flex: 1; padding: 12px 16px; border: 1px solid #ccc; border-radius: 24px; font-size: 15px; }
+  #inputbar button { padding: 12px 20px; background: #1877f2; color: #fff; border: none;
+                      border-radius: 24px; font-size: 15px; cursor: pointer; }
+  #inputbar button:disabled { background: #aaa; }
+  /* Feedback form (shown after "End session") */
+  #form { display: none; max-width: 600px; margin: 40px auto; background: #fff; padding: 24px;
+          border-radius: 12px; }
+  #form h2 { margin-bottom: 8px; font-size: 20px; }
+  #form label { display: block; margin: 16px 0 6px; font-size: 14px; font-weight: 600; }
+  #form textarea, #form input[type=text] { width: 100%; padding: 10px; border: 1px solid #ccc;
+          border-radius: 8px; font-size: 14px; }
+  #form button { margin-top: 20px; padding: 12px 28px; background: #1877f2; color: #fff;
+          border: none; border-radius: 8px; font-size: 15px; cursor: pointer; }
+  #thanks { display: none; text-align: center; margin-top: 60px; font-size: 18px; }
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
 
+<header>
+  AI Workshop Chatbot
+  <span>Participant ID: <b id="pid"></b></span>
+</header>
+
+<!-- ===== CHAT ===== -->
+<div id="chat"></div>
+<div id="inputbar">
+  <input id="userInput" type="text" placeholder="Type your message..." autocomplete="off">
+  <button id="sendBtn" onclick="sendMessage()">Send</button>
+  <button onclick="endSession()">End session</button>
+</div>
+
+<!-- ===== FEEDBACK FORM ===== -->
+<div id="form">
+  <h2>Thanks for participating! A few short questions:</h2>
+  <form onsubmit="submitForm(event)">
+    <label for="q1">How useful was this conversation? (1 = not useful, 5 = very useful)</label>
+    <input type="text" id="q1" placeholder="1–5">
+    <label for="q2">What did you think of the chatbot?</label>
+    <textarea id="q2" rows="3"></textarea>
+    <label for="q3">Any other comments?</label>
+    <textarea id="q3" rows="3"></textarea>
+    <button type="submit">Submit</button>
+  </form>
+</div>
+
+<div id="thanks">Thank you! Your responses have been saved. 🎉</div>
+
+<script>
+// ================= CONFIG =================
+// The proxy that holds your API key and forwards chat requests (e.g. Apps Script or Cloudflare Worker)
+const AI_PROXY_URL = "PASTE_YOUR_AI_PROXY_URL_HERE";
+// The Google Apps Script Web App that writes to your Sheet
+const SHEET_URL   = "PASTE_YOUR_GOOGLE_APPS_SCRIPT_URL_HERE";
+// The workshop role/instructions for the chatbot
+const SYSTEM_PROMPT = "You are a friendly assistant helping participants in a workshop. " +
+  "Ask questions about their experience and guide them through the exercises.";
+
+// ================= PARTICIPANT ID =================
+let pid = localStorage.getItem("pid");
+if (!pid) {
+  pid = "P" + Math.random().toString(36).slice(2, 8).toUpperCase();
+  localStorage.setItem("pid", pid);
+}
+document.getElementById("pid").textContent = pid;
+
+// ================= CHAT LOGIC =================
+let history = [];              // messages sent to the AI
+const chatEl  = document.getElementById("chat");
+const inputEl = document.getElementById("userInput");
+const sendBtn = document.getElementById("sendBtn");
+
+inputEl.addEventListener("keydown", e => { if (e.key === "Enter") sendMessage(); });
+
+function showMsg(role, text) {
+  const div = document.createElement("div");
+  div.className = "msg " + (role === "user" ? "user" : "bot");
+  div.textContent = text;
+  chatEl.appendChild(div);
+  chatEl.scrollTop = chatEl.scrollHeight;
+}
+
+// Log every message to the Google Sheet (fire-and-forget)
+function logToSheet(type, sender, content) {
+  fetch(SHEET_URL, {
+    method: "POST",
+    mode: "no-cors",
+    headers: { "Content-Type": "text/plain" },
+    body: JSON.stringify({ pid, type, sender, content,
+                            timestamp: new Date().toISOString() })
+  }).catch(() => {});
+}
+
+async function sendMessage() {
+  const text = inputEl.value.trim();
+  if (!text || sendBtn.disabled) return;
+  inputEl.value = "";
+  showMsg("user", text);
+  logToSheet("chat", "participant", text);
+
+  history.push({ role: "user", content: text });
+  sendBtn.disabled = true;
+  showMsg("bot", "...");
+
+  try {
+    const res = await fetch(AI_PROXY_URL, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ system: SYSTEM_PROMPT, messages: history })
+    });
+    const data = await res.json();
+    const reply = data.reply || "(no reply)";
+    history.push({ role: "assistant", content: reply });
+    logToSheet("chat", "bot", reply);
+    showMsg("bot", reply);
+  } catch (err) {
+    showMsg("bot", "Sorry, the connection failed. Please try again.");
+  }
+  sendBtn.disabled = false;
+  inputEl.focus();
+}
+
+function endSession() {
+  logToSheet("event", "system", "session ended");
+  document.getElementById("chat").classList.add("hidden");
+  document.getElementById("inputbar").classList.add("hidden");
+  document.getElementById("form").style.display = "block";
+}
+
+// ================= FEEDBACK FORM =================
+function submitForm(e) {
+  e.preventDefault();
+  logToSheet("form", "participant",
+    JSON.stringify({ q1: q1.value, q2: q2.value, q3: q3.value }));
+  document.getElementById("form").style.display = "none";
+  document.getElementById("thanks").style.display = "block";
+}
+
+// Greeting message on load
+window.addEventListener("load", () => {
+  const greeting = "Hi! I'm your workshop assistant. How are you doing today?";
+  showMsg("bot", greeting);
+  logToSheet("chat", "bot", greeting);
+});
+</script>
+</body>
+</html>
