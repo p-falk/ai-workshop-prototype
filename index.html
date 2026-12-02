@@ -1,164 +1,464 @@
+Här är en komplett `index.html` med texten uppdelad i tydliga avsnitt. Jag har rättat uppenbara stavfel och gjort några små språkliga justeringar.
+
+```html
 <!DOCTYPE html>
-<html lang="en">
+<html lang="sv">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>AI Workshop Prototype</title>
-<style>
-  * { margin: 0; padding: 0; box-sizing: border-box; font-family: system-ui, sans-serif; }
-  body { background: #f0f2f5; display: flex; flex-direction: column; height: 100vh; }
-  header { background: #1877f2; color: #fff; padding: 14px 20px; font-size: 18px; }
-  header span { font-size: 12px; opacity: .8; display: block; }
-  #chat { flex: 1; overflow-y: auto; padding: 20px; max-width: 800px; width: 100%; margin: 0 auto; }
-  .msg { max-width: 75%; margin-bottom: 12px; padding: 10px 14px; border-radius: 18px;
-         line-height: 1.4; font-size: 15px; word-wrap: break-word; }
-  .bot { background: #fff; float: left; clear: both; }
-  .user { background: #1877f2; color: #fff; float: right; clear: both; }
-  #inputbar { display: flex; padding: 12px; gap: 8px; max-width: 800px; width: 100%; margin: 0 auto; }
-  #inputbar input { flex: 1; padding: 12px 16px; border: 1px solid #ccc; border-radius: 24px; font-size: 15px; }
-  #inputbar button { padding: 12px 20px; background: #1877f2; color: #fff; border: none;
-                      border-radius: 24px; font-size: 15px; cursor: pointer; }
-  #inputbar button:disabled { background: #aaa; }
-  /* Feedback form (shown after "End session") */
-  #form { display: none; max-width: 600px; margin: 40px auto; background: #fff; padding: 24px;
-          border-radius: 12px; }
-  #form h2 { margin-bottom: 8px; font-size: 20px; }
-  #form label { display: block; margin: 16px 0 6px; font-size: 14px; font-weight: 600; }
-  #form textarea, #form input[type=text] { width: 100%; padding: 10px; border: 1px solid #ccc;
-          border-radius: 8px; font-size: 14px; }
-  #form button { margin-top: 20px; padding: 12px 28px; background: #1877f2; color: #fff;
-          border: none; border-radius: 8px; font-size: 15px; cursor: pointer; }
-  #thanks { display: none; text-align: center; margin-top: 60px; font-size: 18px; }
-  .hidden { display: none !important; }
-</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Kurs-PM för pilotutbildningen Att styra och leda AI inom vården.">
+  <title>Att styra och leda AI inom vården – Kurs-PM</title>
+
+  <style>
+    :root {
+      --primary: #174a45;
+      --primary-dark: #103a36;
+      --accent: #d8e9df;
+      --background: #f7f8f5;
+      --surface: #ffffff;
+      --text: #202923;
+      --muted: #52615a;
+      --border: #d8dfda;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      color: var(--text);
+      background: var(--background);
+      font-family: Arial, Helvetica, sans-serif;
+      font-size: 1rem;
+      line-height: 1.7;
+    }
+
+    header {
+      padding: 4rem 1.5rem;
+      color: white;
+      text-align: center;
+      background: var(--primary);
+    }
+
+    .header-content,
+    main,
+    .nav-content {
+      width: min(100% - 2rem, 960px);
+      margin: 0 auto;
+    }
+
+    .eyebrow {
+      margin: 0 0 0.75rem;
+      font-size: 0.9rem;
+      font-weight: bold;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    header h1 {
+      max-width: 800px;
+      margin: 0 auto 1rem;
+      font-size: clamp(2rem, 6vw, 3.5rem);
+      line-height: 1.15;
+    }
+
+    header p {
+      max-width: 700px;
+      margin: 0 auto;
+      color: #e7f1ec;
+      font-size: 1.15rem;
+    }
+
+    nav {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav-content {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 0.25rem 1.25rem;
+      padding: 0.75rem 0;
+    }
+
+    nav a {
+      padding: 0.35rem 0;
+      color: var(--primary-dark);
+      font-size: 0.95rem;
+      font-weight: bold;
+      text-decoration: none;
+    }
+
+    nav a:hover,
+    nav a:focus {
+      text-decoration: underline;
+    }
+
+    main {
+      padding: 1rem 0 3rem;
+    }
+
+    section {
+      margin: 2rem 0;
+      padding: clamp(1.25rem, 4vw, 2.25rem);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      scroll-margin-top: 5rem;
+    }
+
+    h2 {
+      margin-top: 0;
+      color: var(--primary-dark);
+      font-size: clamp(1.5rem, 4vw, 2rem);
+      line-height: 1.25;
+    }
+
+    h3 {
+      margin: 1.75rem 0 0.5rem;
+      color: var(--primary);
+      font-size: 1.25rem;
+    }
+
+    p {
+      margin: 0.75rem 0;
+    }
+
+    ul {
+      padding-left: 1.4rem;
+    }
+
+    li {
+      margin: 0.45rem 0;
+    }
+
+    .intro {
+      padding: 1.25rem;
+      background: var(--accent);
+      border-left: 5px solid var(--primary);
+      border-radius: 6px;
+    }
+
+    .facts {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 1rem;
+      margin-top: 1.5rem;
+    }
+
+    .fact {
+      padding: 1rem;
+      background: var(--background);
+      border-radius: 8px;
+    }
+
+    .fact strong {
+      display: block;
+      color: var(--primary-dark);
+    }
+
+    .study-item {
+      margin: 1.5rem 0;
+      padding: 1.25rem;
+      background: var(--background);
+      border-radius: 8px;
+    }
+
+    .study-item h3 {
+      margin-top: 0;
+    }
+
+    .literature {
+      padding-top: 0.75rem;
+      border-top: 1px solid var(--border);
+      color: var(--muted);
+    }
+
+    footer {
+      padding: 1.5rem;
+      color: white;
+      text-align: center;
+      background: var(--primary-dark);
+    }
+
+    footer p {
+      margin: 0;
+    }
+
+    @media (max-width: 600px) {
+      header {
+        padding: 3rem 1rem;
+      }
+
+      .nav-content {
+        gap: 0.25rem 0.9rem;
+      }
+
+      nav a {
+        font-size: 0.85rem;
+      }
+    }
+  </style>
 </head>
+
 <body>
+  <header>
+    <div class="header-content">
+      <p class="eyebrow">Kurs-PM · ASIA-utbildning · Region Värmland</p>
+      <h1>Att leda och att vilja i en datafierad offentlig verksamhet</h1>
+      <p>Pilotkurs 1: Att styra och leda AI inom vården</p>
+    </div>
+  </header>
 
-<header>
-  AI Workshop Chatbot
-  <span>Participant ID: <b id="pid"></b></span>
-</header>
+  <nav aria-label="Sidans innehåll">
+    <div class="nav-content">
+      <a href="#om-kursen">Om kursen</a>
+      <a href="#kursmal">Kursmål</a>
+      <a href="#bakgrund">Bakgrund</a>
+      <a href="#upplagg">Kursens upplägg</a>
+      <a href="#studieplan">Studieplan</a>
+    </div>
+  </nav>
 
-<!-- ===== CHAT ===== -->
-<div id="chat"></div>
-<div id="inputbar">
-  <input id="userInput" type="text" placeholder="Type your message..." autocomplete="off">
-  <button id="sendBtn" onclick="sendMessage()">Send</button>
-  <button onclick="endSession()">End session</button>
-</div>
+  <main>
+    <section id="om-kursen">
+      <h2>Om kursen</h2>
 
-<!-- ===== FEEDBACK FORM ===== -->
-<div id="form">
-  <h2>Thanks for participating! A few short questions:</h2>
-  <form onsubmit="submitForm(event)">
-    <label for="q1">How useful was this conversation? (1 = not useful, 5 = very useful)</label>
-    <input type="text" id="q1" placeholder="1–5">
-    <label for="q2">What did you think of the chatbot?</label>
-    <textarea id="q2" rows="3"></textarea>
-    <label for="q3">Any other comments?</label>
-    <textarea id="q3" rows="3"></textarea>
-    <button type="submit">Submit</button>
-  </form>
-</div>
+      <p>
+        Region Värmland ingår sedan 2026 i Digital Europe-projektet AISHA
+        (2026–2030). Projektet ska bidra till att bygga upp en europeisk
+        AI-kompetensakademi som hjälper människor och organisationer att
+        använda och styra AI på ett ansvarsfullt sätt. Fokus ligger på att
+        koppla utbildning till praktisk tillämpning inom elva strategiska
+        sektorer, bland annat vård och omsorg.
+      </p>
 
-<div id="thanks">Thank you! Your responses have been saved. 🎉</div>
+      <p>
+        Som en del av projektet erbjuder Experio Lab och Karlstads universitet
+        kortare pilotutbildningar för att testa lärmoment och metoder inför
+        kompetensakademin. Kursen riktar sig främst till yrkesverksamma i
+        kommuner och regioner och tar avstamp i frågan om AI och hur en
+        datadriven svensk sjukvård kan och bör se ut.
+      </p>
+    </section>
 
-<script>
-// ================= CONFIG =================
-// The proxy that holds your API key and forwards chat requests (e.g. Apps Script or Cloudflare Worker)
-const AI_PROXY_URL = "PASTE_YOUR_AI_PROXY_URL_HERE";
-// The Google Apps Script Web App that writes to your Sheet
-const SHEET_URL   = "https://script.google.com/macros/s/AKfycbzIGt2EanQx17uFbwj-nWkenLnC5rCwcGpN0k9lCHRLwPhCcIXDQxEGNYK0DZnynJoL/exec";
-// The workshop role/instructions for the chatbot
-const SYSTEM_PROMPT = "You are a friendly assistant helping participants in a workshop. " +
-  "Ask questions about their experience and guide them through the exercises.";
+    <section id="kursmal">
+      <h2>Kursen ska</h2>
+      <ul>
+        <li>
+          Belysa och diskutera förtroendevaldas roll och ansvar i frågor om
+          digitalisering och data.
+        </li>
+        <li>
+          Synliggöra organisationskulturella likheter och skillnader i synen på
+          AI som individuell och organisatorisk resurs.
+        </li>
+        <li>
+          Introducera deltagarna till aktuell forskning om data, AI och offentlig
+          välfärd.
+        </li>
+        <li>
+          Skapa ett forum för verksamhetsnära samtal om digitalisering av
+          offentlig sektor.
+        </li>
+      </ul>
 
-// ================= PARTICIPANT ID =================
-let pid = localStorage.getItem("pid");
-if (!pid) {
-  pid = "P" + Math.random().toString(36).slice(2, 8).toUpperCase();
-  localStorage.setItem("pid", pid);
-}
-document.getElementById("pid").textContent = pid;
+      <h3>Efter kursen ska deltagarna ha fått</h3>
+      <ul>
+        <li>
+          Ökad förståelse för hur data produceras, bearbetas och används i
+          offentlig verksamhet.
+        </li>
+        <li>
+          Verktyg för att diskutera AI utifrån demokratiska, politiska och
+          organisatoriska perspektiv.
+        </li>
+        <li>
+          Ökad kunskap om AI-relevanta teman, såsom datafiering, digital
+          suveränitet och interoperabilitet.
+        </li>
+        <li>
+          Stärkt intresse för medarbetares roll i datadriven organisering och
+          ansvarsfull AI-utveckling.
+        </li>
+      </ul>
+    </section>
 
-// ================= CHAT LOGIC =================
-let history = [];              // messages sent to the AI
-const chatEl  = document.getElementById("chat");
-const inputEl = document.getElementById("userInput");
-const sendBtn = document.getElementById("sendBtn");
+    <section id="bakgrund">
+      <h2>Bakgrund</h2>
 
-inputEl.addEventListener("keydown", e => { if (e.key === "Enter") sendMessage(); });
+      <p>
+        Mellan 2021 och 2024 genomförde Region Värmland och Karlstads
+        universitet ett utforskande samarbete om data som demokratisk resurs.
+        Arbetet visade att det ofta saknas politisk dialog om data som
+        värdeskapande resurs. Det kan skapa osäkerhet kring vad digitalisering
+        ska leda till och vilka värden som ska styra när kommuner och regioner
+        samlar in och använder medborgarnas data.
+      </p>
 
-function showMsg(role, text) {
-  const div = document.createElement("div");
-  div.className = "msg " + (role === "user" ? "user" : "bot");
-  div.textContent = text;
-  chatEl.appendChild(div);
-  chatEl.scrollTop = chatEl.scrollHeight;
-}
+      <p>
+        Baserat på insikter från processen genomförde Karlstads kommun en
+        pilotutbildning i januari och februari 2025. Genom förstudier och två
+        seminarieträffar fick deltagarna fördjupa sig i hur data produceras,
+        bearbetas och används i offentlig verksamhet, och hur dessa processer
+        hänger samman med demokrati, beslutsfattande och delaktighet.
+      </p>
 
-// Log every message to the Google Sheet (fire-and-forget)
-function logToSheet(type, sender, content) {
-  fetch(SHEET_URL, {
-    method: "POST",
-    mode: "no-cors",
-    headers: { "Content-Type": "text/plain" },
-    body: JSON.stringify({ pid, type, sender, content,
-                            timestamp: new Date().toISOString() })
-  }).catch(() => {});
-}
+      <p>
+        Under 2027 finns möjlighet att vidareutveckla kurserna inom ramen för
+        Digital Europe-projektet AISHA. Projektet, där Region Värmland ingår
+        som part, ska utveckla flexibla utbildningsvägar, praktiska lärmiljöer
+        och gemensamma sätt att erkänna AI-kompetenser. Det ska bidra till att
+        minska kompetensbrist och hinder för AI-användning, främja inkluderande
+        deltagande samt värna mänskligt omdöme, integritet och ansvarsfull
+        användning av AI.
+      </p>
 
-async function sendMessage() {
-  const text = inputEl.value.trim();
-  if (!text || sendBtn.disabled) return;
-  inputEl.value = "";
-  showMsg("user", text);
-  logToSheet("chat", "participant", text);
+      <p>
+        Projektet pågår 2026–2030 och omfattar 19 länder. Genom en enkät samlas
+        synpunkter in från bland andra utbildningsanordnare, arbetsgivare och
+        myndigheter. Underlaget ska bidra till att utforma utbildningarna och
+        ett gemensamt europeiskt ramverk för AI-kompetenser.
+      </p>
 
-  history.push({ role: "user", content: text });
-  sendBtn.disabled = true;
-  showMsg("bot", "...");
+      <p>
+        Under 2027 planeras en handfull pilotutbildningar för att testa olika
+        metoder. Det här kurs-PM:et beskriver utbildningen som ges under
+        februari och mars 2027.
+      </p>
+    </section>
 
-  try {
-    const res = await fetch(AI_PROXY_URL, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ system: SYSTEM_PROMPT, messages: history })
-    });
-    const data = await res.json();
-    const reply = data.reply || "(no reply)";
-    history.push({ role: "assistant", content: reply });
-    logToSheet("chat", "bot", reply);
-    showMsg("bot", reply);
-  } catch (err) {
-    showMsg("bot", "Sorry, the connection failed. Please try again.");
-  }
-  sendBtn.disabled = false;
-  inputEl.focus();
-}
+    <section id="upplagg">
+      <h2>Pilotkurs 1: Att styra och leda AI inom vården</h2>
 
-function endSession() {
-  logToSheet("event", "system", "session ended");
-  document.getElementById("chat").classList.add("hidden");
-  document.getElementById("inputbar").classList.add("hidden");
-  document.getElementById("form").style.display = "block";
-}
+      <h3>Kursens upplägg</h3>
+      <ul>
+        <li>Två digitala träffar à två timmar.</li>
+        <li>Två omgångar självstudier med förinspelad film och litteratur.</li>
+        <li>8–12 deltagare per grupp.</li>
+        <li>
+          Föreläsningar, gruppövningar och diskussioner kopplade till aktuella
+          verksamhetsprocesser.
+        </li>
+      </ul>
 
-// ================= FEEDBACK FORM =================
-function submitForm(e) {
-  e.preventDefault();
-  logToSheet("form", "participant",
-    JSON.stringify({ q1: q1.value, q2: q2.value, q3: q3.value }));
-  document.getElementById("form").style.display = "none";
-  document.getElementById("thanks").style.display = "block";
-}
+      <p>
+        Kursen kombinerar digitala träffar med självstudier om hur data skapas,
+        delas och används i offentlig förvaltning, för att därefter koppla detta
+        till AI. Deltagarna utforskar bland annat hur data påverkar
+        prioriteringar, hur interoperabilitet och digital suveränitet fungerar
+        samt vilka demokratiska frågor som väcks när data och AI används.
+        Föreläsningar varvas med gruppövningar och diskussioner om algoritmer,
+        dataöverflöd och offentlig verksamhet.
+      </p>
 
-// Greeting message on load
-window.addEventListener("load", () => {
-  const greeting = "Hi! I'm your workshop assistant. How are you doing today?";
-  showMsg("bot", greeting);
-  logToSheet("chat", "bot", greeting);
-});
-</script>
+      <div class="intro">
+        <strong>Uppskattad tidsåtgång:</strong> Cirka 8 timmar per deltagare.
+        De digitala träffarna står för 4 timmar. Räkna med ungefär 2 timmar per
+        självstudie, inklusive film, läsning och egen reflektion. Den faktiska
+        tidsåtgången kan variera; en rimlig total uppskattning är 6–10 timmar.
+      </div>
+    </section>
+
+    <section id="studieplan">
+      <h2>Studieplan</h2>
+
+      <article class="study-item">
+        <h3>Självstudie 1: Dataproduktion och den offentliga förvaltningens historia</h3>
+        <p>
+          Digitalisering beskriver ett omfattande ekonomiskt, socialt och
+          kulturellt skifte. Självstudien utforskar hur den offentliga
+          förvaltningens dokumentation och dataanvändning har vuxit fram – från
+          kommunernas och landstingens utveckling, via efterkrigstidens
+          centralisering, till New Public Management.
+        </p>
+        <p>
+          Materialet belyser hur politiska traditioner, styrningsideal och synen
+          på kunskap har påverkat användningen av siffror, dokumentation och
+          uppföljning i offentlig verksamhet.
+        </p>
+        <p class="literature">
+          <strong>Litteratur:</strong> Loukissas, <em>All Data Are Local</em>,
+          inledningen samt kapitel 1 och 7.
+        </p>
+      </article>
+
+      <article class="study-item">
+        <h3>Kurstillfälle 1: Dataproduktion – grunden för välfärdens AI</h3>
+        <p>
+          Datahantering kan översiktligt förstås genom tre steg: produktion,
+          bearbetning och nyttiggörande. Den första träffen fokuserar på hur
+          data skapas i offentlig verksamhet, exempelvis genom
+          verksamhetssystem, e-tjänster och metadata.
+        </p>
+        <p>
+          Deltagarna diskuterar hur det som dokumenteras påverkar vad
+          organisationen kan se, mäta och prioritera – och hur dataproduktion
+          förhåller sig till kommuners och regioners demokratiska uppdrag.
+        </p>
+        <p><strong>Övning:</strong> Om all data försvann.</p>
+      </article>
+
+      <article class="study-item">
+        <h3>Självstudie 2: Databearbetning, delning och digital suveränitet</h3>
+        <p>
+          Självstudien behandlar hur data delas och bearbetas i offentlig
+          förvaltning. Ett centralt tema är interoperabilitet: hur olika system
+          och organisationer kan utbyta och använda data.
+        </p>
+        <p>
+          Deltagarna reflekterar över möjligheter, risker och ansvar när data
+          delas, liksom över konsekvenserna för organisationer, professioner
+          och medborgare. Självstudien tar även upp digital suveränitet och
+          offentliga aktörers inflytande över digitala lösningar och data.
+        </p>
+        <p class="literature">
+          <strong>Litteratur:</strong> Fred och Paulsson, “Making apps, owning
+          Digital sovereignty and public authorities’ arrangements to ‘byte’
+          back”.
+        </p>
+      </article>
+
+      <article class="study-item">
+        <h3>Kurstillfälle 2: Att styra med och trots AI</h3>
+        <p>
+          Att omsätta data i samhällsnytta är en central ambition i en
+          datadriven välfärdsorganisation. Men vad innebär nytta, vem definierar
+          den och hur påverkas beslutsfattandet?
+        </p>
+        <p>
+          Den andra träffen behandlar bearbetning och användning av data med
+          fokus på plattformisering, digital suveränitet och politikens ansvar.
+          Deltagarna diskuterar hur data kan stödja offentlig verksamhet, men
+          också hur datadrivna arbetssätt kan påverka insyn, handlingsutrymme
+          och demokratiskt ansvarsutkrävande.
+        </p>
+        <p><strong>Övningar:</strong></p>
+        <ul>
+          <li>Algoritmen</li>
+          <li>Dataöverflöd</li>
+        </ul>
+        <p>
+          Kursen avslutas med en gemensam reflektion kring vilka värden och
+          principer som bör vägleda offentlig dataanvändning och vilken roll
+          förtroendevalda har i att formulera och följa upp dem.
+        </p>
+      </article>
+    </section>
+  </main>
+
+  <footer>
+    <p>ASIA-utbildning · Region Värmland</p>
+  </footer>
 </body>
 </html>
+```
